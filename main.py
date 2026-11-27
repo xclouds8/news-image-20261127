@@ -11,9 +11,10 @@ claim status (CONFIRMED / REPORTED / OFFICIAL / CLAIMED), shown as
 "Source · Place · 27 Nov · FIELD · provenance" — "1st-hand" for a
 named source, "via {outlet}" when the source is a wire relay — with
 a stake flag (⚑) where the source has a stake in the claim and
-"no stake" where it has none; the DATE CHECK footer states that no
-story dated 26 Nov or earlier appears on the page, and that each
-story shows provenance, source, date, location and motivation.
+"no stake" where it has none; the DATE CHECK sentence appears in a
+persistent top bar and in the footer, stating that no story dated
+26 Nov or earlier appears on the page, and that each story shows
+provenance, source, date, location and motivation.
 
 v1 (27 Nov 2026): built from the parent's research file and the
 Daily Summary of World page for 27 Nov 2026, adapted from the 26 Nov
@@ -46,6 +47,32 @@ Map pins 13/13 verified by pixel sampling; all 4 nudged-pin leaders
 found; closest pin pair 25–36 at 18.3px. Tightest fits: headline #34
 margin 0.9px, source line #26 margin 4.4px.
 
+v2 (27 Nov 2026): implements all 5 Grok mock-judge fixes (verdict
+79/100 NEEDS WORK on v1). (1) Each lead card gains a one-line "why
+it matters" (stories.LEAD_WHY, grounded in the research file only);
+cards grow 166 -> 184px. (2) Grid rows drop the 11pt summary line —
+one headline line + status tag, then the source line — with a 6px
+gap between rows (pitch 28px); seven headlines shortened so they
+still fit beside the wider chips (05, 07, 23, 26, 31, 32, 34).
+(3) Status chips enlarged 8pt -> 10pt bold, 16px tall. (4) Map pins
+reduced radius 7 -> 6 (5 was tried first: pin 36 kept only 7 red
+pixels under its two-digit numeral; at 6 all 13 pins keep 27-52 red
+pixels) and the map band sits further from the timeline. (5) The
+full DATE CHECK sentence is promoted into a persistent teal top bar
+(2 lines, 9pt bold white); the footer keeps it too. Layout shifts
+28px down for the top bar (leads 100, scenes 288, map 414-456,
+timeline 462, grid 524-954). Generator run twice writes identical
+bytes (SHA-256 679bc8d8…80f, 249,257 bytes, 1024x1024); main.py run
+twice writes an identical /output/entry.png; grid bottom max 954
+≤ 973; contrast re-measured, all 19 pairs pass, worst still 5.38:1
+(ACCENT on PAPER); pins 13/13 verified (27-52 red pixels each),
+4 leaders found, closest pair 25–36 at 17.4px. 512px thumb: masthead,
+leads + why-lines, region bars, headlines + chips and the top bar
+readable; 300px: masthead + lead headlines + structure readable.
+The claim-labels key box no longer fits below column 3 (19px free
+< 40px needed) and is skipped; its ⚑ legend still appears in the
+DATE CHECK sentence (top bar + footer).
+
 Lead: two Italian technicians die in a drone attack in Kuwait;
 Kuwait blames Iran, Iran denies it and offers a joint probe. Also:
 Zelenskyy warns of a new Russian mass strike in the coming days
@@ -71,8 +98,8 @@ import sys
 
 IMAGE = "world-news-27-nov-2026.png"
 # Verified 27 Nov 2026: generator run twice writes identical bytes.
-IMAGE_SHA256 = "5b57725664d5494651d9bf6f7517f4ff8ae974b7200779e1c466dfa6abd15d14"
-IMAGE_SIZE = 303191
+IMAGE_SHA256 = "679bc8d8f9f656e15b3dc4b0630486a4feebdd9f90805fd434f9a7f489ad480f"
+IMAGE_SIZE = 249257
 TITLE = "Ivy World Frontpage — 27 November 2026"
 BOUNTY = "news-image-20261127"
 

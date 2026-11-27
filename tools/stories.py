@@ -15,6 +15,13 @@
 # footer stating the exclusion of earlier-day events, provenance
 # ("1st-hand" / "via {outlet}") + "no stake" / ⚑ on every source line.
 #
+# v2 (27 Nov 2026, Grok mock-judge fixes): seven grid headlines
+# shortened so they still fit one line beside the enlarged 10pt
+# status chips (05, 07, 23, 26, 31, 32, 34 — wording only, same
+# stories/sources/statuses). Lead cards gain a one-line
+# "why it matters" each (LEAD_WHY below), written only from the
+# research file / SOURCES.md facts — no new claims.
+#
 # Changes vs the v6 data:
 # - All 38 stories are new (27 Nov). Leads: #37 Kuwait drones kill
 #   two Italians (Kuwait blames Iran), #05 Zelenskyy warns of a new
@@ -81,7 +88,8 @@
 # Headlines are ALL CAPS and must fit ONE line at 14pt bold in a 300px
 # column with the status chip on the same line (the generator asserts
 # this). Summaries fit ONE line at 11pt (truncated with "..." if needed,
-# target ~55 characters).
+# target ~55 characters) — v2 keeps them as data but no longer draws
+# them on the page (fix 2: one headline line + status tag per story).
 # Counts: 38 stories, 10 regions, 19 fields.
 
 STORIES = [
@@ -105,7 +113,7 @@ STORIES = [
 
     # UKRAINE & RUSSIA (2)
     (5, "UKRAINE & RUSSIA",
-     "ZELENSKYY WARNS OF STRIKE",
+     "ZELENSKYY WARNS STRIKE",
      "Kyiv warns of new mass strike in days.",
      "Reuters", "REPORTED", "war", "Kyiv", False),
     (6, "UKRAINE & RUSSIA",
@@ -115,7 +123,7 @@ STORIES = [
 
     # MIDDLE EAST (3)
     (7, "MIDDLE EAST",
-     "TURKEY RATIFIES MECCA PACT",
+     "TURKEY RATIFIES PACT",
      "Erdogan OKs pact; attack on one is on all.",
      "Reuters", "REPORTED", "defence", "Istanbul", False),
     (8, "MIDDLE EAST",
@@ -187,7 +195,7 @@ STORIES = [
 
     # SOUTH AMERICA (3)
     (23, "SOUTH AMERICA",
-     "ARGENTINA BARS MONEY PRINT",
+     "ARGENTINA BARS PRINTING",
      "Congress bars bank from funding spending.",
      "Congress", "OFFICIAL", "central banking", "Buenos Aires", True),
     (24, "SOUTH AMERICA",
@@ -201,7 +209,7 @@ STORIES = [
 
     # OCEANIA (7)
     (26, "OCEANIA",
-     "NZ COALITION SHORT ONE SEAT",
+     "COALITION SHORT ONE SEAT",
      "Coalition 65 of 130; needs centrist help.",
      "Electoral Commission", "OFFICIAL", "politics", "Wellington", False),
     (27, "OCEANIA",
@@ -221,11 +229,11 @@ STORIES = [
      "Two sanctioned over IRGC-linked attacks.",
      "Reuters", "REPORTED", "diplomacy", "Canberra", False),
     (31, "OCEANIA",
-     "WILSON LEADS VICTORIA POLL",
+     "WILSON LEADS VIC POLL",
      "Coalition leads 57.5-42.5 before 28 Nov vote.",
      "Newspoll", "REPORTED", "elections", "Melbourne", False),
     (32, "OCEANIA",
-     "PATTERSON APPEALS VERDICT",
+     "PATTERSON APPEALS",
      "Mushroom murderer seeks High Court appeal.",
      "Reuters", "REPORTED", "courts", "Australia", False),
 
@@ -235,7 +243,7 @@ STORIES = [
      "Nearly 1M without power; parade postponed.",
      "AP", "CONFIRMED", "weather", "New York", False),
     (34, "NORTH AMERICA",
-     "US STOCKS REOPEN SHORT DAY",
+     "STOCKS REOPEN SHORT DAY",
      "Stocks reopen for a shortened session.",
      "MarketWatch", "REPORTED", "markets", "New York", False),
     (35, "NORTH AMERICA",
@@ -276,6 +284,26 @@ LEADS = [
      "Storms cut power to nearly a million across the US.",
      "storm", "#475569"),
 ]
+
+# One-line "why it matters" under each lead headline (v2, fix 1).
+# Each line is grounded in the research file / SOURCES.md only:
+# 37 — Syria + Saudi Arabia blamed Iran, Iran denied it, and Trump
+#   spoke of Washington's war on Iran (Daily Summary A9); 05 —
+#   Ukraine says Russia is preparing a new mass strike in the coming
+#   days (A3); 33 — nearly 1M without power, 2,000+ flights delayed
+#   and 400+ cancelled, emergencies in NJ/NY, record tides and
+#   evacuations on the California coast (A1).
+LEAD_WHY = {
+    37: "Why it matters: blame on Iran widens the US-Iran war.",
+    5: "Why it matters: Kyiv faces a new mass strike within days.",
+    33: "Why it matters: outages and flight chaos span coast to coast.",
+}
+
+
+def why_for_lead(number):
+    """Return the one-line why-it-matters for a lead story number."""
+    return LEAD_WHY[number]
+
 
 # UTC timeline: (time, short label, story number). First-reported UTC times
 # per Daily Summary of World, 27 Nov 2026 (see SOURCES.md).
@@ -360,9 +388,11 @@ PINS = [
 ]
 
 # Column assignment for the story grid (region order per column).
-# Row height 33px (headline 14 + summary 11 + source 8); region bar 22px.
-# Grid height 498px (y475-973): col 1 = 12 stories + 4 bars = 484;
-# col 2 = 13 stories + 3 bars = 495; col 3 = 13 stories + 3 bars = 495.
+# v2: the summary line is gone (fix 2 — one headline line + status
+# chip, then the source line); row pitch 28px (headline 14 + source
+# 8 + 6px gap), so rows breathe. Grid height ~430px (y524-954):
+# col 1 = 12 stories + 4 bars = 424; col 2 = 13 stories + 3 bars =
+# 430; col 3 = 13 stories + 3 bars = 430.
 COLUMNS = [
     ["EUROPE", "UKRAINE & RUSSIA", "MIDDLE EAST", "SOUTH ASIA"],
     ["EAST & SOUTHEAST ASIA", "AFRICA", "SOUTH AMERICA"],

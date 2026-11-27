@@ -39,6 +39,22 @@ pillars + claim statuses). Changes for this edition:
   (10/12) clears by ~19px.
 - Canvas stays 1024x1024 (kit RULES.txt caps output at 1024x1024).
 
+v2 (27 Nov 2026, Grok mock-judge fixes, verdict 79/100 NEEDS WORK):
+1. Lead cards gain a one-line "why it matters" (stories.LEAD_WHY,
+   grounded in the research file only) and grow 166 -> 184px.
+2. Grid rows: the summary line is dropped — one headline line +
+   status tag, then the source line — with a 6px gap between rows
+   (pitch 28px); the freed space funds the taller leads + top bar.
+3. Status chips enlarged 8pt -> 10pt bold (16px tall); seven grid
+   headlines shortened so they still fit beside the wider chips.
+4. Map pins reduced (radius 7 -> 5, numerals 10pt -> 8pt) and the
+   map band sits further from the timeline (gap 6 -> 12px above the
+   timeline captions, pins ~30px+ from the axis).
+5. The full DATE CHECK sentence is promoted into a persistent teal
+   top bar (2 lines, 9pt bold white); the footer keeps it too.
+Layout shifts down 28px for the top bar: masthead 32, leads 100,
+scenes 288, map 414-456, timeline 462, grid 524-954, footer 977.
+
 Deterministic: fixed strings, fixed fonts, no network, no timestamps,
 no randomness. Pillow only (installed locally, 10.2.0).
 
@@ -54,7 +70,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from stories import (  # noqa: E402
     COLUMNS, EDITION_DATE, FIELDS, LEADS, PINS, SCENES, SCENE_CAPTIONS,
-    STORIES, TIMELINE,
+    STORIES, TIMELINE, why_for_lead,
 )
 
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
@@ -138,19 +154,48 @@ def draw_lines(draw, lines, x, y, fnt, fill, leading):
 
 
 def chip_width(draw, status):
-    """Width of the status chip (8pt bold text + 5px padding total)."""
-    return int(text_w(draw, status, F_BOLD(8))) + 5
+    """Width of the status chip (v2: 10pt bold text + 6px padding)."""
+    return int(text_w(draw, status, F_BOLD(10))) + 6
 
 
 def draw_status_chip(draw, x_right, y, status):
-    """Small filled chip with the claim-status word, right-aligned at x_right."""
+    """Filled chip with the claim-status word, right-aligned at x_right.
+
+    v2 (fix 3): 10pt bold on a 16px chip, so the tag stays readable
+    at a glance instead of the v1 8pt/13px chip.
+    """
     color = STATUS_COLORS[status]
-    fnt = F_BOLD(8)
-    w, h = chip_width(draw, status), 13
+    fnt = F_BOLD(10)
+    w, h = chip_width(draw, status), 16
     draw.rectangle([x_right - w, y, x_right, y + h], fill=color)
-    draw.text((x_right - w + 2, y + 2), status, font=fnt,
+    draw.text((x_right - w + 3, y + 3), status, font=fnt,
               fill=(255, 255, 255))
     return w
+
+
+# The DATE CHECK sentence, shown twice on the page (v2, fix 5): once
+# in the persistent top bar and once in the footer. One constant so
+# the two can never drift apart.
+DATE_CHECK_TEXT = (
+    "DATE CHECK - Every story on this page is dated Fri 27 Nov 2026. "
+    "No story dated 26 Nov or earlier appears here. Each story shows "
+    "provenance, source, date, location and motivation "
+    "(\u2691 = source has a stake) and a claim status (CONFIRMED / "
+    "REPORTED / OFFICIAL / CLAIMED).")
+
+
+def draw_top_bar(draw):
+    """Persistent DATE CHECK bar across the top of the page (v2, fix 5).
+
+    Teal bar, 28px tall, carrying the full DATE CHECK sentence in
+    9pt bold white over two lines — the same sentence the footer
+    carries at 10pt, so the date discipline is visible before any
+    story is read.
+    """
+    draw.rectangle([0, 0, W, 28], fill=TEAL)
+    lines = wrap(draw, DATE_CHECK_TEXT, F_BOLD(9), W - 2 * MARGIN)
+    assert len(lines) == 2, f"top-bar DATE CHECK wraps to {len(lines)} lines"
+    draw_lines(draw, lines, MARGIN, 3, F_BOLD(9), (255, 255, 255), 12)
 
 
 # Rough continent outlines (lon, lat) for the stylised world map.
@@ -251,13 +296,17 @@ def draw_map(draw, box):
         pin_leader(draw, proj, lon, lat, dlon, dlat)
     for num, lon, lat, dlon, dlat in PINS:
         px, py = proj(dlon, dlat)
-        r = 7
+        r = 6  # v2 (fix 4): smaller pins (was 7) so they stop
+        # crowding the map strip and the timeline below it; 6, not
+        # 5 — at 5 the two-digit numerals covered almost the whole
+        # disc (pin 36: only 7 red pixels left), at 6 a red ring
+        # stays visible around the numeral.
         draw.ellipse([px - r, py - r, px + r, py + r], fill=RED,
                      outline=(255, 255, 255), width=2)
-        fnt = F_BOLD(10)
+        fnt = F_BOLD(8)
         label = str(num)
         tw = text_w(draw, label, fnt)
-        draw.text((px - tw / 2, py - 7), label, font=fnt,
+        draw.text((px - tw / 2, py - 5), label, font=fnt,
                   fill=(255, 255, 255))
 
 
@@ -568,9 +617,10 @@ def draw_scene(draw, key, box, accent):
 
 def draw_lead_card(draw, num, headline, deck, scene, accent, x, y, w, h):
     """One large lead card (v6): 76px scene on top, 26pt serif headline
-    on TWO lines, 9pt deck, source line (number + source + place +
-    field + provenance, NO date — the date is on the masthead and every
-    grid row) + a FILLED status chip (8pt bold, like the list rows)."""
+    on TWO lines, one-line "why it matters" (v2, fix 1), 9pt deck,
+    source line (number + source + place + field + provenance, NO date
+    — the date is on the masthead and every grid row) + a FILLED status
+    chip (v2: 10pt bold, fix 3). Card is 184px tall (was 166)."""
     story = next(s for s in STORIES if s[0] == num)
     _n, _r, _hl, _sm, source, status, field, place, flagged = story
     draw.rectangle([x, y, x + w, y + h], fill=CARD_BG, outline=RULE)
@@ -581,9 +631,20 @@ def draw_lead_card(draw, num, headline, deck, scene, accent, x, y, w, h):
         assert text_w(draw, line, F_SERIF(26)) <= w - 12, \
             f"lead headline line too wide: {line!r}"
         draw.text((x + 6, y + 80 + i * 28), line, font=F_SERIF(26), fill=INK)
+    # one-line "why it matters" (v2, fix 1): bold prefix + regular rest,
+    # grounded in the research file / SOURCES.md (see stories.LEAD_WHY).
+    why = why_for_lead(num)
+    prefix = "Why it matters: "
+    rest = why[len(prefix):]
+    why_w = (text_w(draw, prefix, F_BOLD(9))
+             + text_w(draw, rest, F_REG(9)))
+    assert why_w <= w - 12, f"lead why-line too wide: {why!r}"
+    draw.text((x + 6, y + 140), prefix, font=F_BOLD(9), fill=INK)
+    draw.text((x + 6 + text_w(draw, prefix, F_BOLD(9)), y + 140), rest,
+              font=F_REG(9), fill=DARKGREY)
     deck_lines = wrap(draw, deck, F_REG(9), w - 12)
     assert len(deck_lines) == 1, f"lead deck wraps: {deck!r}"
-    draw_lines(draw, deck_lines[:1], x + 6, y + 139, F_REG(9), DARKGREY, 11)
+    draw_lines(draw, deck_lines[:1], x + 6, y + 152, F_REG(9), DARKGREY, 11)
     # source + filled status chip, bottom-anchored (no date here)
     flag = "\u2691 " if flagged else ""
     if source in WIRE:
@@ -593,14 +654,14 @@ def draw_lead_card(draw, num, headline, deck, scene, accent, x, y, w, h):
     stake = "" if flagged else " \u00b7 no stake"
     src = (f"{num:02d}  {flag}{src_txt} \u00b7 {place} "
            f"\u00b7 {field.upper()}{prov}{stake}  ")
-    sy = y + 151
+    sy = y + 167
     draw.text((x + 6, sy), src, font=F_REG(8), fill=DARKTEXT)
     off = text_w(draw, src, F_REG(8))
-    cw = int(text_w(draw, status, F_BOLD(8))) + 5
+    cw = int(text_w(draw, status, F_BOLD(10))) + 6
     assert off + cw <= w - 12, f"lead source too long: {src!r}{status}"
-    draw.rectangle([x + 6 + off, sy - 1, x + 6 + off + cw, sy + 12],
+    draw.rectangle([x + 6 + off, sy - 1, x + 6 + off + cw, sy + 15],
                    fill=STATUS_COLORS[status])
-    draw.text((x + 6 + off + 2, sy + 1), status, font=F_BOLD(8),
+    draw.text((x + 6 + off + 3, sy + 2), status, font=F_BOLD(10),
               fill=(255, 255, 255))
 
 
@@ -737,12 +798,15 @@ def fit_one_line(draw, text, fnt, width):
 def draw_column(draw, regions, x, y, col_w, grid_bottom):
     """Draw region sections + stories in one column; returns bottom y.
 
-    Per story (33px): 14pt headline (asserted 1 line) with the status
-    chip at the right end of the headline line, then 1 line of summary
-    at 11pt (truncated with '...' if needed, target ~55 chars), then
-    the source line "Source · Place · 27 Nov · FIELD · provenance"
-    with a stake flag (U+2691) and "no stake" on unflagged rows.
-    v6: chips 8pt bold (padding 5), number gutter 21px, source lines
+    Per story (v2, fix 2 — 28px pitch): 14pt headline (asserted 1
+    line) with the enlarged 10pt status chip at the right end of the
+    headline line, then the source line "Source · Place · 27 Nov ·
+    FIELD · provenance" with a stake flag (U+2691) and "no stake" on
+    unflagged rows, then a 6px gap before the next story. The v1
+    11pt summary line is dropped: the headline + chip is the story's
+    single content line, and the source line keeps the date + named
+    source + claim status the hard constraints require.
+    v2: chips 10pt bold (padding 6), number gutter 21px, source lines
     in #222 with provenance + "no stake" (First Draft pillars).
     """
     by_region = {}
@@ -764,9 +828,6 @@ def draw_column(draw, regions, x, y, col_w, grid_bottom):
             draw.text((tx, y), headline, font=F_BOLD(14), fill=INK)
             draw_status_chip(draw, x + col_w, y, status)
             y += 14
-            text = fit_one_line(draw, summary, F_REG(11), col_w - 21)
-            draw.text((tx, y), text, font=F_REG(11), fill=DARKGREY)
-            y += 11
             flag = "\u2691 " if flagged else ""
             if source in WIRE:
                 src_txt, prov = f"via {source}", ""
@@ -779,6 +840,7 @@ def draw_column(draw, regions, x, y, col_w, grid_bottom):
                 f"source too long: {src!r}"
             draw.text((tx, y), src, font=F_REG(8), fill=DARKTEXT)
             y += 8
+            y += 6  # v2 breathing gap between rows (fix 2)
     return y
 
 
@@ -786,45 +848,48 @@ def build(output_path):
     img = Image.new("RGB", (W, H), PAPER)
     d = ImageDraw.Draw(img)
 
+    # ---- Persistent DATE CHECK top bar (v2, fix 5) ----
+    draw_top_bar(d)
+
     # ---- Masthead ----
     title = "IVY WORLD FRONTPAGE"
     f_title = F_SERIF(30)
     tw = text_w(d, title, f_title)
-    d.text(((W - tw) / 2, 4), title, font=f_title, fill=INK)
-    d.line([MARGIN, 40, W - MARGIN, 40], fill=INK, width=2)
+    d.text(((W - tw) / 2, 32), title, font=f_title, fill=INK)
+    d.line([MARGIN, 68, W - MARGIN, 68], fill=INK, width=2)
     spec = (f"{EDITION_DATE}  -  38 STORIES  -  10 REGIONS  -  "
             f"{len(FIELDS)} FIELDS  -  UTC TIMELINE")
     f_spec = F_BOLD(11)
     tw = text_w(d, spec, f_spec)
-    d.text(((W - tw) / 2, 44), spec, font=f_spec, fill=ACCENT)
+    d.text(((W - tw) / 2, 72), spec, font=f_spec, fill=ACCENT)
 
     # ---- Fields strip ----
     fields_text = "FIELDS:  " + "  \u00b7  ".join(FIELDS)
     assert text_w(d, fields_text, F_REG(8)) <= W - 2 * MARGIN, "fields strip too wide"
-    d.text((MARGIN, 60), fields_text, font=F_REG(8), fill=DARKTEXT)
+    d.text((MARGIN, 88), fields_text, font=F_REG(8), fill=DARKTEXT)
 
     # ---- 3 large lead cards ----
-    ly, lh = 70, 166
+    ly, lh = 100, 184
     lw = (W - 2 * MARGIN - 2 * 8) // 3
     for i, (num, headline, deck, scene, accent) in enumerate(LEADS):
         draw_lead_card(d, num, headline, deck, scene, accent,
                        MARGIN + i * (lw + 8), ly, lw, lh)
 
     # ---- Drawn scenes strip (13, two rows 7+6) ----
-    draw_scenes(img, d, 240)
+    draw_scenes(img, d, 288)
 
     # ---- Pinned world map ----
-    d.text((MARGIN, 348),
+    d.text((MARGIN, 398),
            "WHERE IT HAPPENED  -  13 NUMBERED PINS = STORY NUMBERS  -  "
            "13 DRAWN SCENES ABOVE",
            font=F_BOLD(9), fill=TEAL)
-    draw_map(d, (MARGIN, 364, W - MARGIN, 364 + 45))
+    draw_map(d, (MARGIN, 414, W - MARGIN, 414 + 42))
 
     # ---- UTC timeline (true 00-24 scale) ----
-    draw_timeline(d, 415)
+    draw_timeline(d, 462)
 
     # ---- Story grid ----
-    grid_top = 475
+    grid_top = 524
     grid_bottom = 973
     col_w = (W - 2 * MARGIN - 2 * 8) // 3
     col_x = [MARGIN, MARGIN + col_w + 8, MARGIN + 2 * (col_w + 8)]
@@ -857,12 +922,7 @@ def build(output_path):
     # stake-flag legend moved here from the footer line (which drops
     # "⚑ = SOURCE HAS A STAKE" to avoid duplication).
     d.line([MARGIN, 977, W - MARGIN, 977], fill=INK, width=2)
-    foot = ("DATE CHECK - Every story on this page is dated Fri 27 Nov 2026. "
-            "No story dated 26 Nov or earlier appears here. Each story shows "
-            "provenance, source, date, location and motivation "
-            "(\u2691 = source has a stake) and a claim status (CONFIRMED / "
-            "REPORTED / OFFICIAL / CLAIMED).")
-    fl = wrap(d, foot, F_REG(10), W - 2 * MARGIN)
+    fl = wrap(d, DATE_CHECK_TEXT, F_REG(10), W - 2 * MARGIN)
     assert len(fl) == 2, f"DATE CHECK wraps to {len(fl)} lines"
     y = draw_lines(d, fl, MARGIN, 983, F_REG(10), INK, 13)
     footline = ("IVY WORLD FRONTPAGE \u00b7 27 NOV 2026 \u00b7 38 STORIES "

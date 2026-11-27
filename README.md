@@ -10,8 +10,11 @@ world news in one image". [See the bounty page](https://make.fun/bounty/news-ima
 - Account: [@xcloudss](https://make.fun/u/xcloudss)
 - Reward: $100 USDC total, 50 paid places, $20 for 1st place
 - Entries close: 29 Nov 2026, 07:00 WIB (2026-11-29T00:00:00Z)
-- Entry image: `world-news-27-nov-2026.png` (1024×1024 PNG, 303,191 bytes,
-  SHA-256 `5b57725664d5494651d9bf6f7517f4ff8ae974b7200779e1c466dfa6abd15d14`)
+- Entry image: `world-news-27-nov-2026.png` (1024×1024 PNG, 249,257 bytes,
+  SHA-256 `679bc8d8f9f656e15b3dc4b0630486a4feebdd9f90805fd434f9a7f489ad480f`)
+  — v2 (27 Nov 2026): Grok mock-judge fixes — lead "why it matters" lines,
+  one-line grid rows with 6px gaps, 10pt status chips, smaller map pins,
+  DATE CHECK promoted to a persistent top bar (footer keeps it too).
 - Entrypoint: `main.py` — run `python3 main.py` (standard library only);
   it copies the image to `/output/entry.png` (falls back to `./output/`).
 

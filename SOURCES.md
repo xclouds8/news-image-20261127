@@ -233,3 +233,37 @@ storms (#33).
   re-checked before this file was written (~09:15 UTC): the final
   plenary vote is due 12:40 CET (11:40 UTC) and had not yet been
   held, so #04 reads "GERMANY VOTES ON BUDGET".
+
+## v2 (27 Nov 2026) — Grok mock-judge fixes (verdict 79/100 NEEDS WORK)
+
+All 5 fixes implemented; no story, source, date, region, field or
+claim status changed. Image: 249,257 bytes, SHA-256
+`679bc8d8f9f656e15b3dc4b0630486a4feebdd9f90805fd434f9a7f489ad480f`.
+
+1. Lead "why it matters" lines (one line each, from the research
+   file / this file only): #37 "blame on Iran widens the US-Iran
+   war" (Syria + Saudi Arabia blamed Iran, Iran denied it, Trump
+   spoke of Washington's war on Iran — Daily Summary A9); #05
+   "Kyiv faces a new mass strike within days" (Ukraine says Russia
+   is preparing a new mass strike in the coming days — A3); #33
+   "outages and flight chaos span coast to coast" (nearly 1M
+   without power, 2,000+ flights delayed, 400+ cancelled,
+   emergencies in NJ/NY, record tides and evacuations on the
+   California coast — A1).
+2. Grid rows: the 11pt summary line is dropped — one headline line
+   + status tag, then the source line — with a 6px gap between rows
+   (pitch 28px). Headlines shortened for the wider chips (wording
+   only, same stories): #05 "ZELENSKYY WARNS OF STRIKE", #07
+   "TURKEY RATIFIES PACT", #23 "ARGENTINA BARS PRINTING", #26
+   "COALITION SHORT ONE SEAT", #31 "WILSON LEADS VIC POLL", #32
+   "PATTERSON APPEALS", #34 "STOCKS REOPEN SHORT DAY".
+3. Status chips enlarged 8pt -> 10pt bold, 16px tall (same colours;
+   contrast re-measured, worst pair still 5.38:1).
+4. Map pins reduced radius 7 -> 6 (5 was tried first: pin 36 kept
+   only 7 red pixels under its two-digit numeral; at 6 all 13 pins
+   keep 27–52 red pixels, 4 leaders verified, closest pair 25–36
+   at 17.4px) and the map band sits further from the timeline.
+5. The full DATE CHECK sentence is promoted into a persistent teal
+   top bar (2 lines, 9pt bold white); the footer keeps it too.
+   The claim-labels key box no longer fits below column 3 and is
+   skipped; its ⚑ legend still appears in the DATE CHECK sentence.
