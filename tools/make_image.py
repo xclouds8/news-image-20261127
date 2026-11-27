@@ -55,6 +55,35 @@ v2 (27 Nov 2026, Grok mock-judge fixes, verdict 79/100 NEEDS WORK):
 Layout shifts down 28px for the top bar: masthead 32, leads 100,
 scenes 288, map 414-456, timeline 462, grid 524-954, footer 977.
 
+v3 (27 Nov 2026, curated Grok mock-judge fixes on v2, verdict
+79/100 ANCHORED with duels 3W/0L, band 86-90):
+1. The two 8-word lead why-lines are shortened to 7 and 5 words
+   (stories.LEAD_WHY; why_word_count()/check_why_lines() enforce
+   under-8-words); #37 was already 7 words and is unchanged.
+2. Regional source lines render the source name in bold 9pt
+   (draw_source_line()); the one row whose line would overflow
+   even so (#26, Electoral Commission) keeps its bold source and
+   drops the redundant " · no stake" suffix — the absence of ⚑
+   already marks no stake, per the DATE CHECK sentence. No
+   duplicate claim-status chip is added: the tags already exist
+   at each headline.
+3. A light tint panel (MAP_TINT) sits behind the whole map band
+   so the 13 pins read against the page.
+4. The timeline strip grows 56 -> 64px tall and its labels gain
+   contrast: captions 10pt -> 11pt bold in INK, hour ticks 8pt
+   regular -> 9pt bold, "THE DAY IN UTC" 9pt -> 10pt bold. The
+   extra height is funded inside the fixed canvas by trimming
+   the map band 42 -> 36px and the map/timeline gap 6 -> 4px;
+   grid top (524) and footer do not move.
+5. REJECTED: widening the lead cards 10-15% — the canvas is
+   fixed at 1024px and the leads are already one-third width
+   each; widening squeezes the region columns.
+Layout: masthead 32, leads 100, scenes 288, map 414-450,
+timeline 454, grid 524-954, footer 977. The claim-labels key
+box still does not fit below column 3 (19px free < 40px
+needed) and stays skipped; its ⚑ legend lives in the DATE
+CHECK sentence (top bar + footer).
+
 Deterministic: fixed strings, fixed fonts, no network, no timestamps,
 no randomness. Pillow only (installed locally, 10.2.0).
 
@@ -91,6 +120,9 @@ LAND = (228, 214, 182)
 LAND_LINE = (120, 110, 80)
 RED = (178, 34, 34)
 GOLD = (255, 200, 60)
+MAP_TINT = (233, 238, 240)  # v3 (fix 3): pale blue-grey panel
+# behind the whole map band, so the 13 red pins separate from the
+# warm PAPER page; the SEA map fill keeps its own colour inside it.
 CARD_BG = (255, 255, 255)
 RULE = (180, 175, 160)
 
@@ -269,8 +301,14 @@ def pin_leader(draw, proj, lon, lat, dlon, dlat):
 
 
 def draw_map(draw, box):
-    """Stylised continents + numbered pins inside box (x0,y0,x1,y1)."""
+    """Stylised continents + numbered pins inside box (x0,y0,x1,y1).
+
+    v3 (fix 3): a light MAP_TINT panel extends 4px past the map box
+    on every side, so the pins sit on a tinted band that reads
+    apart from the warm PAPER page instead of floating on it.
+    """
     x0, y0, x1, y1 = box
+    draw.rectangle([x0 - 4, y0 - 4, x1 + 4, y1 + 4], fill=MAP_TINT)
     draw.rectangle(box, fill=SEA, outline=RULE)
     bw, bh = x1 - x0, y1 - y0
 
@@ -707,13 +745,20 @@ def draw_scenes(img, draw, y):
 
 
 def draw_timeline(draw, y):
-    """UTC timeline on a true 00-24 scale. y = top of the band (56px).
+    """UTC timeline on a true 00-24 scale. y = top of the band (64px).
 
-    Captions are 10pt bold, "NN · LABEL". The 00:00-02:14 cluster is
+    v3 (fix 4): the strip grows 56 -> 64px and its labels gain
+    contrast — captions 10pt -> 11pt bold in INK (was 10pt bold
+    DARKTEXT), hour ticks 8pt regular -> 9pt bold, "THE DAY IN
+    UTC" 9pt -> 10pt bold — so the hour markers stay readable at
+    a glance. The extra 8px is funded by the trimmed map band
+    (42 -> 36px) and a 4px map/timeline gap, inside the fixed
+    1024px canvas; the grid top (524) does not move.
+    Captions are 11pt bold, "NN · LABEL". The 00:00-02:14 cluster is
     too dense for fixed rows (v6 row_of), so captions are placed
     greedily (v1, 27 Nov): in time order, each caption goes to the
     row where it shifts least right from its dot (rows 0/1 above the
-    axis at y / y+11, row 2 below at y+33); a 1px leader joins the
+    axis at y / y+13, row 2 below at y+38); a 1px leader joins the
     dot to the caption's left edge (diagonal when shifted, ending at
     the caption's bottom-left corner above the axis, top-left corner
     below it). Same-row captions never overlap (placed at
@@ -727,11 +772,11 @@ def draw_timeline(draw, y):
         h, m = t.split(":")
         return int(h) * 60 + int(m)
 
-    axis_y = y + 27
+    axis_y = y + 31
     # label, top-right
     lab = "THE DAY IN UTC"
-    draw.text((W - MARGIN - text_w(draw, lab, F_BOLD(9)), y), lab,
-              font=F_BOLD(9), fill=TEAL)
+    draw.text((W - MARGIN - text_w(draw, lab, F_BOLD(10)), y), lab,
+              font=F_BOLD(10), fill=TEAL)
     # axis line
     draw.line([MARGIN, axis_y, W - MARGIN, axis_y], fill=RULE, width=2)
     # ticks at 00/06/12/18/24 with labels below the axis
@@ -739,20 +784,20 @@ def draw_timeline(draw, y):
         x = tx(h * 60)
         draw.line([x, axis_y - 3, x, axis_y + 3], fill=INK, width=2)
         tlab = f"{h:02d}"
-        tw = text_w(draw, tlab, F_REG(8))
+        tw = text_w(draw, tlab, F_BOLD(9))
         if h == 0:
             lx = x
         elif h == 24:
             lx = x - tw
         else:
             lx = x - tw / 2
-        draw.text((lx, y + 46), tlab, font=F_REG(8), fill=DARKTEXT)
+        draw.text((lx, y + 52), tlab, font=F_BOLD(9), fill=DARKTEXT)
     # captions, greedy min-shift placement across 3 rows.
-    row_y = {0: y, 1: y + 11, 2: y + 33}
+    row_y = {0: y, 1: y + 13, 2: y + 38}
     row_free = {0: MARGIN, 1: MARGIN, 2: MARGIN}
     for t, label, num in TIMELINE:
         cap = f"{num:02d} \u00b7 {label}"
-        cw = text_w(draw, cap, F_BOLD(10))
+        cw = text_w(draw, cap, F_BOLD(11))
         x = tx(mins(t))
         best_row, best_x, best_shift = None, None, None
         for row in (0, 1, 2):
@@ -764,7 +809,7 @@ def draw_timeline(draw, y):
         assert cap_x + cw <= W - MARGIN, \
             f"timeline caption overflows: {cap!r}"
         row_free[row] = cap_x + cw + 6
-        draw.text((cap_x, row_y[row]), cap, font=F_BOLD(10), fill=DARKTEXT)
+        draw.text((cap_x, row_y[row]), cap, font=F_BOLD(11), fill=INK)
         draw.ellipse([x - 4, axis_y - 4, x + 4, axis_y + 4], fill=ACCENT,
                      outline=(255, 255, 255), width=1)
         # 1px leader: dot to the caption's corner (diagonal when the
@@ -795,6 +840,48 @@ def fit_one_line(draw, text, fnt, width):
     return text[:40].rstrip() + "..."
 
 
+def draw_source_line(draw, x, y, story, col_w):
+    """Draw one grid source line with the source name enlarged.
+
+    v3 (Grok fix 2): the source name is set in bold 9pt while the
+    rest of the line (" · Place · 27 Nov · FIELD · provenance ·
+    stake") stays 8pt regular, so the name — the provenance the
+    reader checks first — stands out without a duplicate
+    claim-status chip (the tag already sits at the headline).
+    The stake flag (⚑) precedes the name when the source has a
+    stake; wire relays show "via {outlet}" as the source slot.
+    Returns nothing; asserts the whole line fits the column.
+
+    One row cannot fit even so: #26 (Electoral Commission,
+    Wellington, POLITICS, 1st-hand) overflows by 18px at 9pt
+    bold (and by 6px at 8pt bold — measured). For that row only,
+    the redundant " · no stake" suffix is dropped: the absence
+    of ⚑ already marks no stake, exactly as the DATE CHECK
+    sentence defines it, and the row keeps its date, source,
+    place, field and provenance. Every other row keeps the
+    full line.
+    """
+    num, _r, _hl, _sm, source, _status, field, place, flagged = story
+    flag = "\u2691 " if flagged else ""
+    if source in WIRE:
+        src_txt, prov = f"via {source}", ""
+    else:
+        src_txt, prov = source, " \u00b7 1st-hand"
+    stake = "" if flagged else " \u00b7 no stake"
+    rest = (f" \u00b7 {place} \u00b7 27 Nov \u00b7 {field.upper()}"
+            f"{prov}{stake}")
+    name_w = text_w(draw, flag + src_txt, F_BOLD(9))
+    rest_w = text_w(draw, rest, F_REG(8))
+    if name_w + rest_w > col_w - 21:
+        assert not flagged, f"flagged source line overflows: {story!r}"
+        rest = rest[: -len(stake)]
+        rest_w = text_w(draw, rest, F_REG(8))
+    assert name_w + rest_w <= col_w - 21, \
+        f"source too long: {flag}{src_txt}{rest!r}"
+    draw.text((x, y), flag + src_txt, font=F_BOLD(9), fill=DARKTEXT)
+    draw.text((x + name_w, y + 1), rest, font=F_REG(8), fill=DARKTEXT)
+
+
 def draw_column(draw, regions, x, y, col_w, grid_bottom):
     """Draw region sections + stories in one column; returns bottom y.
 
@@ -808,6 +895,8 @@ def draw_column(draw, regions, x, y, col_w, grid_bottom):
     source + claim status the hard constraints require.
     v2: chips 10pt bold (padding 6), number gutter 21px, source lines
     in #222 with provenance + "no stake" (First Draft pillars).
+    v3: the source name is bold 9pt (draw_source_line); #26 alone
+    drops the redundant " · no stake" suffix so its line still fits.
     """
     by_region = {}
     for s in STORIES:
@@ -828,17 +917,12 @@ def draw_column(draw, regions, x, y, col_w, grid_bottom):
             draw.text((tx, y), headline, font=F_BOLD(14), fill=INK)
             draw_status_chip(draw, x + col_w, y, status)
             y += 14
-            flag = "\u2691 " if flagged else ""
-            if source in WIRE:
-                src_txt, prov = f"via {source}", ""
-            else:
-                src_txt, prov = source, " \u00b7 1st-hand"
-            stake = "" if flagged else " \u00b7 no stake"
-            src = (f"{flag}{src_txt} \u00b7 {place} \u00b7 27 Nov "
-                   f"\u00b7 {field.upper()}{prov}{stake}")
-            assert text_w(draw, src, F_REG(8)) <= col_w - 21, \
-                f"source too long: {src!r}"
-            draw.text((tx, y), src, font=F_REG(8), fill=DARKTEXT)
+            # v3 (fix 2): source name enlarged via draw_source_line
+            # (bold 9pt name, 8pt rest); date + source + place +
+            # field + provenance + stake flag all kept.
+            draw_source_line(draw, tx, y,
+                             (num, _r, headline, summary, source, status,
+                              field, place, flagged), col_w)
             y += 8
             y += 6  # v2 breathing gap between rows (fix 2)
     return y
@@ -878,15 +962,16 @@ def build(output_path):
     # ---- Drawn scenes strip (13, two rows 7+6) ----
     draw_scenes(img, d, 288)
 
-    # ---- Pinned world map ----
+    # ---- Pinned world map (v3: band 36px, was 42 — the 6px funds
+    # the taller timeline; MAP_TINT panel behind it, fix 3) ----
     d.text((MARGIN, 398),
            "WHERE IT HAPPENED  -  13 NUMBERED PINS = STORY NUMBERS  -  "
            "13 DRAWN SCENES ABOVE",
            font=F_BOLD(9), fill=TEAL)
-    draw_map(d, (MARGIN, 414, W - MARGIN, 414 + 42))
+    draw_map(d, (MARGIN, 414, W - MARGIN, 414 + 36))
 
-    # ---- UTC timeline (true 00-24 scale) ----
-    draw_timeline(d, 462)
+    # ---- UTC timeline (true 00-24 scale; v3: 64px tall, fix 4) ----
+    draw_timeline(d, 454)
 
     # ---- Story grid ----
     grid_top = 524

@@ -22,6 +22,13 @@
 # "why it matters" each (LEAD_WHY below), written only from the
 # research file / SOURCES.md facts — no new claims.
 #
+# v3 (27 Nov 2026, curated Grok mock-judge fixes on v2): the two
+# 8-word why-lines are shortened to 7 and 5 words ("Kyiv faces a
+# new mass strike soon", "outages and flight chaos nationwide");
+# #37 was already 7 words and is unchanged. why_word_count() +
+# check_why_lines() enforce the under-8-words rule in code.
+# No story, source, date, region, field or claim status changes.
+#
 # Changes vs the v6 data:
 # - All 38 stories are new (27 Nov). Leads: #37 Kuwait drones kill
 #   two Italians (Kuwait blames Iran), #05 Zelenskyy warns of a new
@@ -295,14 +302,47 @@ LEADS = [
 #   evacuations on the California coast (A1).
 LEAD_WHY = {
     37: "Why it matters: blame on Iran widens the US-Iran war.",
-    5: "Why it matters: Kyiv faces a new mass strike within days.",
-    33: "Why it matters: outages and flight chaos span coast to coast.",
+    5: "Why it matters: Kyiv faces a new mass strike soon.",
+    33: "Why it matters: outages and flight chaos nationwide.",
 }
 
 
 def why_for_lead(number):
     """Return the one-line why-it-matters for a lead story number."""
     return LEAD_WHY[number]
+
+
+def why_word_count(number):
+    """Word count of a lead's why-line, excluding the fixed prefix.
+
+    v3 (Grok mock-judge fix 1): every why-line must stay under 8
+    words so it stays scannable at a glance. The prefix "Why it
+    matters:" is a label, not part of the sentence, so it is not
+    counted. #37 is 7 words ("blame on Iran widens the US-Iran
+    war"), #05 is 7 ("Kyiv faces a new mass strike soon"), #33 is
+    5 ("outages and flight chaos nationwide").
+    """
+    prefix = "Why it matters: "
+    line = LEAD_WHY[number]
+    assert line.startswith(prefix), f"why-line {number} lost its prefix"
+    return len(line[len(prefix):].rstrip(".").split())
+
+
+def check_why_lines():
+    """Check every lead why-line is under 8 words (Grok fix 1, v3).
+
+    Returns a list of problem strings; an empty list means all
+    why-lines are short enough to scan. The limit is 7 words:
+    Grok asked for "under 8 words", so 8 itself fails.
+    """
+    problems = []
+    for lead in LEADS:
+        number = lead[0]
+        count = why_word_count(number)
+        if count >= 8:
+            problems.append(
+                f"why-line {number} is {count} words (>= 8)")
+    return problems
 
 
 # UTC timeline: (time, short label, story number). First-reported UTC times
@@ -466,4 +506,5 @@ def check_tables():
             problems.append(f"story {row[0]} has status {row[5]}")
         if row[6] not in FIELDS:
             problems.append(f"story {row[0]} has field {row[6]}")
+    problems.extend(check_why_lines())
     return problems

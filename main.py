@@ -73,6 +73,37 @@ The claim-labels key box no longer fits below column 3 (19px free
 < 40px needed) and is skipped; its ⚑ legend still appears in the
 DATE CHECK sentence (top bar + footer).
 
+v3 (27 Nov 2026): implements the 4 curated Grok mock-judge fixes
+on v2 (verdict 79/100 ANCHORED, duels 3W/0L, band 86-90). (1) The
+two 8-word lead why-lines are shortened to 7 and 5 words ("Kyiv
+faces a new mass strike soon", "outages and flight chaos
+nationwide"); #37 was already 7 words and is unchanged
+(stories.why_word_count() enforces under-8-words). (2) Regional
+source lines render the source name in bold 9pt
+(tools/make_image.py draw_source_line()); the one row that would
+overflow even so (#26, Electoral Commission) keeps its bold
+source and drops the redundant " · no stake" suffix — the
+absence of ⚑ already marks no stake. No duplicate claim-status
+chip is added: the tags already exist at each headline. (3) A
+light MAP_TINT panel sits behind the whole map band so the 13
+pins separate from the page. (4) The timeline strip grows 56 ->
+64px with higher-contrast labels (captions 11pt bold INK, hour
+ticks 9pt bold, "THE DAY IN UTC" 10pt bold), funded inside the
+fixed canvas by trimming the map band 42 -> 36px; grid top (524)
+and footer do not move. REJECTED: widening the lead cards
+10-15% — the canvas is fixed at 1024px and the leads are already
+one-third width each. Generator run twice writes identical bytes
+(SHA-256 a5e03f13…8b18d, 261,207 bytes, 1024x1024); main.py run
+twice writes an identical /output/entry.png; grid bottom max 954
+≤ 973; contrast re-measured, all 19 pairs pass, worst still
+5.38:1 (ACCENT on PAPER); pins 13/13 verified (27-52 red pixels
+each), 4 leaders found, closest pair 25–36 at 15.5px. 512px
+thumb: masthead, leads + why-lines, region bars, headlines +
+chips, top bar and timeline readable; 300px: masthead + lead
+headlines + structure readable. The claim-labels key box still
+does not fit below column 3 (19px free < 40px needed) and stays
+skipped; its ⚑ legend still appears in the DATE CHECK sentence.
+
 Lead: two Italian technicians die in a drone attack in Kuwait;
 Kuwait blames Iran, Iran denies it and offers a joint probe. Also:
 Zelenskyy warns of a new Russian mass strike in the coming days
@@ -98,8 +129,8 @@ import sys
 
 IMAGE = "world-news-27-nov-2026.png"
 # Verified 27 Nov 2026: generator run twice writes identical bytes.
-IMAGE_SHA256 = "679bc8d8f9f656e15b3dc4b0630486a4feebdd9f90805fd434f9a7f489ad480f"
-IMAGE_SIZE = 249257
+IMAGE_SHA256 = "a5e03f13c162ce44336647484758dab4a0b49f91a00905ecbe94e86098b8b18d"
+IMAGE_SIZE = 261207
 TITLE = "Ivy World Frontpage — 27 November 2026"
 BOUNTY = "news-image-20261127"
 

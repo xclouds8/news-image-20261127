@@ -267,3 +267,41 @@ claim status changed. Image: 249,257 bytes, SHA-256
    top bar (2 lines, 9pt bold white); the footer keeps it too.
    The claim-labels key box no longer fits below column 3 and is
    skipped; its ⚑ legend still appears in the DATE CHECK sentence.
+
+## v3 (27 Nov 2026) — curated Grok mock-judge fixes on v2 (verdict 79/100 ANCHORED, duels 3W/0L, band 86–90)
+
+No story, source, date, region, field or claim status changed.
+Image: 261,207 bytes, SHA-256
+`a5e03f13c162ce44336647484758dab4a0b49f91a00905ecbe94e86098b8b18d`.
+
+1. Lead why-lines shortened to under 8 words: #05 "Kyiv faces a
+   new mass strike soon" (7 words; "in the coming days" is the
+   A3 wording, "soon" keeps it); #33 "outages and flight chaos
+   nationwide" (5 words; A1: outages + 2,000+ flights delayed
+   and 400+ cancelled, coast to coast). #37 "blame on Iran
+   widens the US-Iran war" was already 7 words and is unchanged.
+   Enforced in code by stories.why_word_count() /
+   check_why_lines().
+2. Regional source lines: the source name is now bold 9pt (the
+   rest of the line stays 8pt regular). The one row whose line
+   would overflow even so — #26 (Electoral Commission,
+   Wellington, POLITICS, 1st-hand) — keeps its bold source and
+   drops the redundant " · no stake" suffix; the absence of ⚑
+   already marks no stake, as the DATE CHECK sentence defines
+   it. The row keeps its date, source, place, field and
+   provenance. No duplicate claim-status chip is added: the
+   CONFIRMED / REPORTED / OFFICIAL / CLAIMED tags already exist
+   at each headline.
+3. A light tint panel (MAP_TINT, pale blue-grey) sits behind the
+   whole map band so the 13 pins separate from the page.
+4. The timeline strip grows 56 -> 64px with higher-contrast
+   labels: captions 11pt bold in INK, hour ticks 9pt bold,
+   "THE DAY IN UTC" 10pt bold. Funded inside the fixed 1024px
+   canvas by trimming the map band 42 -> 36px and the map /
+   timeline gap 6 -> 4px; grid top (524) and footer do not move.
+5. REJECTED: widening the lead cards 10–15% — the canvas is
+   fixed at 1024px and the leads are already one-third width
+   each; widening squeezes the region columns.
+- Optional claim-labels key box: still skipped — 19px free below
+  column 3 < 40px needed, as in v2. Its ⚑ legend still appears
+  in the DATE CHECK sentence (top bar + footer).
